@@ -2,393 +2,437 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>D&A Som e Luz</title>
-    <link rel="icon" href="img/icon-512.png">
-    <link rel="stylesheet" href="css/estilo.css">
-    <link rel="manifest" href="manifest.json">
+    <title>Painel de Gestão - Master</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="img/icon512.png">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <link rel="manifest" href="manifest-adm.json">
     
     <style>
-/* CONTAINER DE BLOQUEIO (FUNDO ESCURO COM VIDRO FOSCO) */
-.trial-overlay {
-  position: fixed;
-  top: 0; 
-  left: 0;
-  width: 100%; 
-  height: 100%;
-  background-color: rgba(10, 6, 11, 0.9); /* Tom escuro do app */
-  backdrop-filter: blur(12px); /* Efeito blur de app nativo */
-  -webkit-backdrop-filter: blur(12px);
-  display: flex; 
-  align-items: center; 
-  justify-content: center;
-  z-index: 99999; /* Fica acima de absolutamente tudo no visor */
-}
+        body {
+            background: #0f0f12;
+            color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 15px;
+            margin: 0;
+            box-sizing: border-box;
+         }
+         
+        h1 {
+            color: #25d366;
+            border-bottom: 1px solid #222;
+            padding-bottom: 12px;
+            font-size: 1.6rem;
+            margin-top: 10px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+         }
+         
+        .grid-usuarios {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 20px;
+            max-height: 85vh;
+            overflow-y: auto;
+         }
+         
+        .card-user {
+            background: #1a1a22;
+            border: 1px solid #2d2d3d;
+            padding: 20px;
+            border-radius: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+         }
+         
+        .card-user:hover {
+            border-color: #25d366;
+            box-shadow: 0 4px 20px rgba(37, 211, 102, 0.15);
+         }
+         
+        .status-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            gap: 10px;
+         }
 
-/* CARTÃO CENTRALIZADO */
-.trial-card {
-  background: linear-gradient(135deg, #1a151b, #261f28); /* Gradiente escuro sutil */
-  border: 1px solid rgba(0, 210, 255, 0.15); /* Borda com toque neon */
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(0, 210, 255, 0.1);
-  border-radius: 20px;
-  padding: 35px 24px;
-  max-width: 360px;
-  width: 88%;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-  animation: scaleInTrial 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
+        .status-row {
+            display: flex;
+            align-items: center;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #a1a1aa;
+        }
+         
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+         }
+         
+        .online {
+            background: #25d366;
+            box-shadow: 0 0 12px #25d366;
+         }
+         
+        .offline {
+            background: #ef4444;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+         }
 
-/* LINHA DECORATIVA NEON SUPERIOR */
-.trial-neon-line {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  background: linear-gradient(90deg, #00d2ff, #0055cc);
-  box-shadow: 0 2px 10px rgba(0, 210, 255, 0.5);
-}
+        .user-name-display {
+            font-size: 1.05rem;
+            color: #fffb00;
+            font-weight: 700;
+            background: #242430;
+            padding: 10px 16px;
+            border-radius: 16px;
+            border: 1px solid #37374a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+        }
+         
+        .info {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #d1d5db;
+            margin-bottom: 16px;
+         }
 
-/* CÍRCULO DO ÍCONE */
-.trial-icon-wrapper {
-  width: 65px;
-  height: 65px;
-  background: rgba(255, 153, 0, 0.1);
-  border: 2px solid #ff9900; /* Alerta laranja */
-  box-shadow: 0 0 15px rgba(255, 153, 0, 0.3);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 20px auto;
-}
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            background: #20202a;
+            padding: 6px 12px;
+            border-radius: 10px;
+        }
+         
+        .vitalicio-name {
+             color: #25d366;
+             font-weight: 700;
+         }
+         
+        .badge-id {
+            color: #25d366;
+            font-weight: 700;
+         }
 
-.trial-icon {
-  font-size: 1.8rem;
-}
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 12px 0 6px 0;
+        }
 
-/* TEXTOS */
-.trial-card h2 {
-  color: #ffffff;
-  font-size: 1.35rem;
-  font-weight: 800;
-  margin: 0 0 12px 0;
-  letter-spacing: 0.5px;
-}
+        .metric-box {
+            background: #20202a;
+            border: 1px solid #2d2d3d;
+            border-radius: 14px;
+            padding: 10px 6px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
 
-.trial-card p {
-  color: #b3a9b5; /* Tom cinza suave do seu app */
-  font-size: 0.9rem;
-  line-height: 1.5;
-  margin: 0 0 26px 0;
-}
+        .metric-label {
+            font-size: 0.7rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
 
-/* BOTÃO CUSTOMIZADO DO WHATSAPP */
-.btn-trial-whatsapp {
-  background: #25d366;
-  background: linear-gradient(135deg, #25d366, #1da851);
-  border: none;
-  padding: 14px 20px;
-  color: #ffffff;
-  font-size: 0.95rem;
-  font-weight: bold;
-  border-radius: 12px;
-  width: 100%;
-  cursor: pointer;
-  box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-}
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
 
-.btn-trial-whatsapp:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
-}
+        .value-total { color: #3b82f6; }
+        .value-ativos { color: #25d366; }
+        .value-vencidos { color: #ef4444; }
+        
+        .admin-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            border-top: 1px solid #2d2d3d;
+            padding-top: 16px;
+         }
 
-.btn-trial-whatsapp:active {
-  transform: translateY(0);
-}
+        .inputs-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+         
+        .input-text {
+            background: #121218;
+            border: 1px solid #37374a;
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            outline: none;
+            flex: 1;
+            font-size: 0.9rem;
+            width: 50%;
+            transition: 0.2s;
+        }
 
-/* ANIMAÇÃO DE ENTRADA SUAVE */
-@keyframes scaleInTrial {
-  from { transform: scale(0.85); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
+        .input-data {
+            background: #121218;
+            border: 1px solid #37374a;
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            outline: none;
+            flex: 1;
+            font-size: 0.9rem;
+            width: 50%;
+            color-scheme: dark;
+            transition: 0.2s;
+         }
 
-</style>
-    
+        .input-text:focus, .input-data:focus {
+            border-color: #25d366;
+            background: #161622;
+        }
+
+        .buttons-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+            
+        .btn-salvar {
+            background: #25d366;
+            border: none;
+            color: #0b0b0d;
+            padding: 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            flex: 1;
+            font-size: 0.95rem;
+            transition: opacity 0.2s;
+         }
+        
+        .btn-excluir { 
+            background: #2d2d3d;
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            padding: 14px; 
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            flex: 1;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .btn-salvar:active, .btn-excluir:active {
+            opacity: 0.8;
+        }
+    </style>
 </head>
 <body>
-    
-    <div id="trialOverlay" class="trial-overlay" style="display:none;">
-  <div class="trial-card">
-    <div class="trial-neon-line"></div>
-    <div class="trial-icon-wrapper">
-      <span class="trial-icon">⏳</span>
-    </div>
-    <h2>Período de Teste Expirado</h2>
-    <p>Seu tempo de demonstração chegou ao fim.<br>
-       Para reativar seu acesso completo fale com o administrador.</p>
-    <button id="btnWhatsApp" class="btn-trial-whatsapp">
-      📲 Renovar Acesso no WhatsApp
-    </button>
-  </div>
-</div>
 
-    
-<div id="install-container" class="pwa-install-floating">
-    <button id="btn-install-pwa" class="btn-install-neon">
-        <span class="nav-icon">📲</span> Instalar App
-    </button>
-</div>
+     <h1>Gestão de Usuários</h1>
+    <div id="gridUsuarios" class="grid-usuarios">Buscando usuários...</div>
 
-    <header class="app-header">
-    <div class="logo-area">
-        <img src="img/icon-512.png" alt="Logo D&A" class="header-logo-left">
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCw38sezt3TWmFIuUXFD3mPAj2ZPF6ZD4o",
+            authDomain: "gerenciador-eeb96.firebaseapp.com",
+            databaseURL: "https://gerenciador-eeb96-default-rtdb.firebaseio.com",
+            projectId: "gerenciador-eeb96",
+            storageBucket: "gerenciador-eeb96.appspot.com",
+            messagingSenderId: "560345055072",
+            appId: "1:560345055072:web:9048475b7ac90a7f43e805"
+        };
+
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        function listarUsuarios() {
+    const grid = document.getElementById('gridUsuarios');
+    db.ref('usuarios').on('value', (snapshot) => {
+        if (!snapshot.exists()) {
+            grid.innerHTML = "Nenhum usuário encontrado.";
+            return;
+        }
+        grid.innerHTML = "";
+        const usuarios = snapshot.val();
         
-        <span class="logo-txt-blue">D&A</span> <span class="logo-txt-white">Som e Luz</span>
-    </div>
-</header>
-
-    <main class="app-content">
+        // 🌟 Captura o momento exato de agora (com horas, minutos e segundos)
+        const agora = new Date();
         
-        <section id="tab-home" class="app-screen active">
+        // Data de hoje zerada para calcular a diferença de dias (Laranja/Aviso)
+        const hojeZerado = new Date();
+        hojeZerado.setHours(0, 0, 0, 0);
+
+        const agoraMilissegundos = Date.now();
+
+        for (let tel in usuarios) {
+            const user = usuarios[tel];
             
-            <div class="carousel-container">
-                <div class="carousel-track" id="carouselTrack">
-                    <div class="carousel-slide">
-                        <img src="img/suafestabrilhacomnossapistadeled.jpg" alt="Mesa de Som">
-                        <div class="carousel-caption">Sua Festa brilha com nossa Pista de LED</div>
+            const isOnline = user.lastSeen && (agoraMilissegundos - user.lastSeen < 45000);
+            const nomeAtual = user.nome || "";
+            
+            let totalClientes = 0;
+            let ativos = 0;
+            let vencidos = 0;
+
+            if (user.clientes) {
+                const chavesClientes = Object.keys(user.clientes);
+                totalClientes = chavesClientes.length;
+                
+                chavesClientes.forEach(clienteId => {
+                    const cliente = user.clientes[clienteId];
+                    const dataVencCliente = cliente.data || cliente.vencimento || cliente.dataExpiracao || "";
+                    const horaCliente = cliente.hora || "";
+
+                    if (!dataVencCliente) {
+                        vencidos++; 
+                    } else {
+                        let dv = null;
+
+                        // 1. Se for formato ISO (Ex: 2026-06-20T03:00:00.000Z)
+                        if (dataVencCliente.includes('T')) {
+                            const apenasData = dataVencCliente.split('T')[0].split('-');
+                            dv = new Date(parseInt(apenasData[0], 10), parseInt(apenasData[1], 10) - 1, parseInt(apenasData[2], 10));
+                        } 
+                        // 2. Se for formato BR tradicional (Ex: 21/06/2026)
+                        else if (dataVencCliente.includes('/')) {
+                            const partes = dataVencCliente.split('/');
+                            dv = new Date(parseInt(partes[2], 10), parseInt(partes[1], 10) - 1, parseInt(partes[0], 10));
+                        } 
+                        // 3. Se for formato Americano (Ex: 2026-06-21)
+                        else if (dataVencCliente.includes('-')) {
+                            const partes = dataVencCliente.split('-');
+                            dv = new Date(parseInt(partes[0], 10), parseInt(partes[1], 10) - 1, parseInt(partes[2], 10));
+                        }
+
+                        if (!dv || isNaN(dv.getTime())) {
+                            vencidos++;
+                        } else {
+                            // 🌟 IGUAL AO GERENCIADOR: Aplica a hora ou define 23:59:59 por padrão
+                            if (horaCliente && horaCliente.includes(':')) {
+                                const [h, m] = horaCliente.split(":");
+                                dv.setHours(parseInt(h), parseInt(m), 0, 0);
+                            } else {
+                                dv.setHours(23, 59, 59, 999);
+                            }
+
+                            // Comparação direta idêntica ao: if (agora > dv) { celulaData.classList.add('red'); }
+                            if (agora > dv) {
+                                vencidos++;
+                            } else {
+                                ativos++;
+                            }
+                        }
+                    }
+                });
+            }
+            
+            const dataUltimoAcesso = user.lastSeen 
+                ? new Date(user.lastSeen).toLocaleString('pt-BR') 
+                : "Nunca";
+                
+            const dataExpira = user.dataExpiracao || ""; 
+
+            const card = document.createElement('div');
+            card.className = 'card-user';
+            card.innerHTML = `
+                <div class="status-container">
+                    <div class="status-row">
+                        <span class="status-dot ${isOnline ? 'online' : 'offline'}"></span>
+                        <strong>${isOnline ? 'Usuário Ativo' : 'Offline'}</strong>
                     </div>
-                    <div class="carousel-slide">
-                        <img src="img/pistaparis.jpg" alt="Salão Decorado com Iluminação">
-                        <div class="carousel-caption">Pista Paris Infinity</div>
+                    <div class="user-name-display">${nomeAtual || 'Sem Identificação'}</div>
+                </div>
+                
+                <div class="info">
+                    <div class="info-row">
+                        <span style="color: #9ca3af;">ID do Usuário</span>
+                        <span class="badge-id">${tel}</span>
                     </div>
-                    <div class="carousel-slide">
-                        <img src="img/somprofissionalcomdea.jpg" alt="Pista de LED Paris Infinity">
-                        <div class="carousel-caption">Som Profissional com D&A</div>
+                    <div class="info-row">
+                        <span style="color: #9ca3af;">Expiração</span>
+                        <span class="vitalicio-name">${dataExpira || 'Vitalício'}</span>
                     </div>
                     
-                    <div class="carousel-slide">
-                        <img src="img/ambienteexclusivoesofisticado.jpg" alt="Pista de LED Paris Infinity">
-                        <div class="carousel-caption">Ambiente Exclusivo e Sofisticado</div>
+                    <div class="metrics-grid">
+                        <div class="metric-box">
+                            <span class="metric-label">Clientes</span>
+                            <span class="metric-value value-total">${totalClientes}</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Ativos</span>
+                            <span class="metric-value value-ativos">${ativos}</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Vencidos</span>
+                            <span class="metric-value value-vencidos">${vencidos}</span>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 10px;">
+                        <span style="color: #bf8300; font-size: 0.8rem; font-weight: 500;">
+                            ⚡ Visto por último: ${dataUltimoAcesso}
+                        </span>
                     </div>
                 </div>
-                <div class="carousel-indicators">
-                    <span class="indicator active" data-slide-to="0"></span>
-                    <span class="indicator" data-slide-to="1"></span>
-                    <span class="indicator" data-slide-to="2"></span>
-                    <span class="indicator" data-slide-to="3"></span>
+                
+                <div class="admin-actions">
+                    <div class="inputs-row">
+                        <input type="text" id="nome-${tel}" class="input-text" placeholder="Mudar Nome" value="${nomeAtual}">
+                        <input type="date" id="exp-${tel}" class="input-data" value="${dataExpira}">
+                    </div>
+                    
+                    <div class="buttons-row">
+                        <button class="btn-salvar" onclick="salvarDadosUsuario('${tel}')">Salvar</button>
+                        <button class="btn-excluir" onclick="excluirUsuario('${tel}')">Apagar</button>
+                    </div>
                 </div>
-            </div>
-
-            <div class="welcome-banner">
-                <h1>Transforme seu evento em um show inesquecível!</h1>
-                <p>Estrutura completa de som, iluminação e efeitos visuais.</p>
-            </div>
-            
-            <div class="promo-card">
-                <div class="promo-badge">PROMOÇÃO</div>
-                <h3>Pista Paris Infinity</h3>
-                <p>Por tempo limitado para os 10 primeiros clientes!</p>
-                <button class="btn-primary" onclick="switchTab('budget')">Aproveitar Oferta</button>
-            </div>
-        </section>
-
-<section id="tab-services" class="app-screen">
-    <div class="services-header">
-        <h2>Nossas Estruturas</h2>
-        <p>Confira fotos reais dos nossos equipamentos e produções exclusivas.</p>
-    </div>
-    
-    <div class="services-grid">
-        <div class="service-card-gallery">
-            <div class="card-image-wrapper">
-                <img src="img/somprofissionalcomdea.jpg" alt="Mesa de DJ e Controladores D&A">
-                <span class="service-badge">Premium</span>
-            </div>
-            <div class="card-gallery-content">
-                <h3>Sonorização & DJ</h3>
-                <p>Equipamentos profissionais de alta definição com controladores modernos de led, notebooks integrados e repertório totalmente personalizado para agitar a pista de dança do início ao fim.</p>
-                <button class="btn-secondary-outline" onclick="switchTab('budget', null, 'item-sound')">Simular com este</button>
-            </div>
-        </div>
-
-        <div class="service-card-gallery">
-            <div class="card-image-wrapper">
-                <img src="img/ambienteexclusivoesofisticado.jpg" alt="Iluminação Cênica em Salão de Festa">
-                <span class="service-badge">Alta Tecnologia</span>
-            </div>
-            <div class="card-gallery-content">
-                <h3>Iluminação Cênica & Pista</h3>
-                <p>Moving heads de última geração montados em estruturas de treliças de alumínio (Grids), refletores em LED embutidos para decoração de paredes e projeção mapeada de logos ou brasões personalizados.</p>
-                <button class="btn-secondary-outline" onclick="switchTab('budget', null, 'item-light')">Simular com este</button>
-            </div>
-        </div>
-
-        <div class="service-card-gallery">
-            <div class="card-image-wrapper">
-                <img src="img/suafestabrilhacomnossapistadeled.jpg" alt="Pista de LED Paris Infinity D&A">
-                <span class="service-badge">Mais Vendido ✨</span>
-            </div>
-            <div class="card-gallery-content">
-                <h3>Pista Paris Infinity (LED)</h3>
-                <p>A incrível pista de dança com efeito de espelho infinito tecnológico. Composta por placas modulares de LED de alta resistência que criam profundidade visual mágica e única para o momento das fotos.</p>
-                <button class="btn-secondary-outline" onclick="switchTab('budget', null, 'item-pista')">Simular com este</button>
-            </div>
-        </div>
-    </div>
-</section>
-
-        <section id="tab-budget" class="app-screen">
-    <h2>Simulador de Orçamento</h2>
-    <p style="color: var(--text-gray); font-size: 0.85rem; margin-bottom: 16px;">Preencha os detalhes do seu show e receba a proposta no ato!</p>
-    
-    <form id="budget-form" onsubmit="sendWhatsApp(event)">
-        <div class="form-group">
-            <label for="client-name">Seu Nome</label>
-            <input type="text" id="client-name" required placeholder="Ex: Maria Silva">
-        </div>
-
-        <div class="form-group">
-            <label for="event-type">Tipo de Evento</label>
-            <select id="event-type">
-                <option value="Casamento">Casamento 👰🤵</option>
-                <option value="15 Anos">Festa de 15 Anos 👑</option>
-                <option value="Formatura">Formatura 🎓</option>
-                <option value="Corporativo">Evento Corporativo 💼</option>
-                <option value="Aniversário / Outro">Aniversário / Outro 🎉</option>
-            </select>
-        </div>
-
-        <div class="form-group-row" style="display: flex; gap: 10px; margin-bottom: 16px;">
-            <div style="flex: 1;">
-                <label for="event-date">Data do Evento</label>
-                <input type="date" id="event-date" required style="width: 100%; padding: 12px; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: white;">
-            </div>
-            <div style="flex: 1;">
-                <label for="event-guests">Nº de Convidados</label>
-                <input type="number" id="event-guests" placeholder="Ex: 150" style="width: 100%; padding: 12px; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: white;">
-            </div>
-        </div>
-
-        <div class="form-group">
-            <label for="event-location">Local / Cidade do Evento</label>
-            <input type="text" id="event-location" required placeholder="Ex: Salão de Festas, Centro - RJ">
-        </div>
-
-        <div class="form-group">
-            <label style="margin-bottom: 10px; font-weight: bold; color: var(--neon-blue);">Selecione a Estrutura Desejada:</label>
-            
-            <label class="checkbox-label">
-                <input type="checkbox" id="item-sound" value="Sonorização Premium + DJ Profissional">
-                <div>
-                    <strong>🔊 Sonorização + DJ</strong>
-                    <p style="font-size: 0.75rem; color: var(--text-gray); margin: 0;">Som de alta definição adequado ao número de convidados.</p>
-                </div>
-            </label>
-            
-            <label class="checkbox-label">
-                <input type="checkbox" id="item-light" value="Iluminação de Pista (Moving Heads & Lasers)">
-                <div>
-                    <strong>💡 Iluminação Balada & Cênica</strong>
-                    <p style="font-size: 0.75rem; color: var(--text-gray); margin: 0;">Moving heads, refletores LED nas paredes e grids.</p>
-                </div>
-            </label>
-            
-            <label class="checkbox-label">
-                <input type="checkbox" id="item-pista" value="Pista Paris Infinity (Efeito Espelho de LED)">
-                <div>
-                    <strong>✨ Pista Paris Infinity</strong>
-                    <p style="font-size: 0.75rem; color: var(--text-gray); margin: 0;">A famosa pista de dança iluminada com efeito infinito.</p>
-                </div>
-            </label>
-        </div>
-
-        <button type="submit" class="btn-primary btn-block" style="margin-top: 20px; font-size: 1.05rem;">
-            🚀 Gerar Proposta e Chamar no WhatsApp
-        </button>
-    </form>
-</section>
-    </main>
-<div id="offline-toast" class="offline-notification">
-    <span class="offline-icon">🌐</span> 
-    <p>Sem ligação à internet. O seu rascunho está seguro no dispositivo!</p>
-</div>
-
-
-    <nav class="bottom-nav">
-        <button class="nav-item active" onclick="switchTab('home', this)">
-            <span class="nav-icon">🏠</span>
-            <span class="nav-label">Início</span>
-        </button>
-        <button class="nav-item" onclick="switchTab('services', this)">
-            <span class="nav-icon">🛠️</span>
-            <span class="nav-label">Serviços</span>
-        </button>
-        <button class="nav-item" onclick="switchTab('budget', this)">
-            <span class="nav-icon">📝</span>
-            <span class="nav-label">Orçamento</span>
-        </button>
-    </nav>
-    
-    <div id="success-modal" class="modal-overlay">
-    <div class="modal-card">
-        <div class="success-icon-circle">
-            <span class="checkmark">✓</span>
-        </div>
-        <h3>Proposta Gerada!</h3>
-        <p>Estamos preparando seu rascunho. Você será redirecionado para o WhatsApp da <strong>D&A Som e Luz</strong>...</p>
-        <div class="modal-loader-bar">
-            <div class="modal-loader-progress"></div>
-        </div>
-    </div>
-</div>
-
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  const overlay = document.getElementById("trialOverlay");
-  const btnWhatsApp = document.getElementById("btnWhatsApp");
-
-  // 📲 Configurações do Administrador (DDD 81)
-  const numeroWhatsApp = "5581982258462"; 
-  const mensagemWhatsApp = encodeURIComponent("Olá! Meu período de teste expirou e gostaria de solicitar mais alguns dias de teste do aplicativo D&A Som e Luz.");
-
-  // 📌 Data de expiração configurada
-  const expDate = new Date("2026-05-22T09:16:00"); 
-
-  // Função cirúrgica para verificar se o tempo acabou
-  function verificarExpiracao() {
-    const agora = new Date();
-    if (agora >= expDate) {
-      if (overlay && overlay.style.display !== "flex") {
-        overlay.style.display = "flex"; // Bloqueia a tela aplicando o alinhamento correto
-      }
-    }
-  }
-
-  // Verifica imediatamente ao carregar o PWA
-  verificarExpiracao();
-
-  // ⏱️ Checagem precisa a cada 1 segundo (1000ms) para evitar frestas de uso
-  setInterval(verificarExpiracao, 1000);
-
-  // Ação do Botão
-  if (btnWhatsApp) {
-    btnWhatsApp.addEventListener("click", () => {
-      window.open(`https://wa.me/${numeroWhatsApp}?text=${mensagemWhatsApp}`, "_blank");
+            `;
+            grid.appendChild(card);
+        }
     });
-  }
-});
+}
 
-</script>
+        function salvarDadosUsuario(tel) {
+            const novoNome = document.getElementById(`nome-${tel}`).value.trim();
+            const novaData = document.getElementById(`exp-${tel}`).value;
+            
+            db.ref('usuarios/' + tel).update({ 
+                nome: novoNome,
+                dataExpiracao: novaData 
+            })
+            .then(() => alert("✅ Dados salvos com sucesso!"));
+        }
 
+        function excluirUsuario(tel) {
+            if (confirm(`🚨 PERIGO: Deseja apagar o usuário ${tel} e todos os clientes dele para sempre?`)) {
+                db.ref('usuarios/' + tel).remove()
+                .then(() => alert("🗑️ Usuário removido do Firebase!"));
+            }
+        }
 
-    <script src="javascript/script.js"></script>
+        listarUsuarios();
+    </script>
 </body>
 </html>
